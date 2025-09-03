@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: telegram-note-bot
+    env: static
+    buildCommand: ""
+    startCommand: ""
+    staticPublishPath: ./
