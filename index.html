@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Note Bot Simulator</title>
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --secondary-color: #f5f5f5;
+            --accent-color: #22aadd;
+            --text-color: #333;
+            --light-text: #666;
+            --border-color: #e0e0e0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #4776E6, #8E54E9);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-direction: row;
+            min-height: 500px;
+        }
+        
+        .sidebar {
+            width: 30%;
+            background-color: #f5f7fb;
+            padding: 20px;
+            border-right: 1px solid #e6e9ef;
+        }
+        
+        .main {
+            width: 70%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .bot-info {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .command-list {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .command-list h3 {
+            margin-bottom: 15px;
+            color: #4776E6;
+        }
+        
+        .command-item {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .command-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .command-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .command-desc {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .chat-container {
+            flex-grow: 1;
+            border: 1px solid #e6e9ef;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        
+        .chat-header {
+            background-color: #f5f7fb;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #4776E6;
+            border-bottom: 1px solid #e6e9ef;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #fafbff;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 300px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background-color: #4776E6;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background-color: #e6e9ef;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-area input {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .input-area input:focus {
+            border-color: #4776E6;
+        }
+        
+        .input-area button {
+            background-color: #4776E6;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .input-area button:hover {
+            background-color: #3661d1;
+        }
+        
+        .notes-container {
+            background-color: white;
+            border: 1px solid #e6e9ef;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .notes-header h3 {
+            color: #4776E6;
+        }
+        
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .note-item {
+            padding: 10px;
+            background-color: #f5f7fb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .note-keyword {
+            font-weight: 600;
+            color: #4776E6;
+        }
+        
+        .deployment-info {
+            background-color: #f5f7fb;
+            padding: 20px;
+            border-top: 1px solid #e6e9ef;
+        }
+        
+        .deployment-info h3 {
+            color: #4776E6;
+            margin-bottom: 15px;
+        }
+        
+        .deployment-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .step {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .step-number {
+            background-color: #4776E6;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            font-size: 14px;
+        }
+        
+        code {
+            background-color: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .sidebar, .main {
+                width: 100%;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #e6e9ef;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Telegram Note Bot Simulator</h1>
+            <p>Simulating how a bot with /filter command works</p>
+        </div>
+        
+        <div class="content">
+            <div class="sidebar">
+                <div class="bot-info">
+                    <h3>About This Bot</h3>
+                    <p>This simulator demonstrates a Telegram bot that allows you to create notes using the /filter command, similar to Rose bot's functionality.</p>
+                </div>
+                
+                <div class="command-list">
+                    <h3>Available Commands</h3>
+                    <div class="command-item">
+                        <div class="command-name">/filter [keyword] [message]</div>
+                        <div class="command-desc">Create a new note that will be triggered when the keyword is mentioned</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">/filters</div>
+                        <div class="command-desc">List all your saved notes</div>
+                    </div>
+                    <div class="command-item">
+                        <div class="command-name">/stop [keyword]</div>
+                        <div class="command-desc">Delete a specific note</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main">
+                <div class="chat-container">
+                    <div class="chat-header">Bot Chat Simulator</div>
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message bot-message">
+                            Hello! I'm a note bot. You can use /filter [keyword] [message] to create notes that I'll respond with when the keyword is mentioned.
+                        </div>
+                        <div class="message bot-message">
+                            Try: <code>/filter hello Hey there! How are you?</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" id="user-input" placeholder="Type your message or command...">
+                    <button id="send-btn">Send</button>
+                </div>
+                
+                <div class="notes-container">
+                    <div class="notes-header">
+                        <h3>Your Notes</h3>
+                        <span id="notes-count">0 notes</span>
+                    </div>
+                    <div class="notes-list" id="notes-list">
+                        <!-- Notes will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="deployment-info">
+            <h3>Deployment Instructions for GitHub & Render</h3>
+            <div class="deployment-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">Create a new GitHub repository and name it "telegram-note-bot"</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">Download this HTML file and save it as <code>index.html</code></div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">Create a file named <code>render.yaml</code> with the following content:<br>
+                        <code>
+                            services:<br>
+                            &nbsp;&nbsp;- type: web<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;name: telegram-note-bot<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;env: static<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;buildCommand: ""<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;startCommand: ""<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;staticPublishPath: ./<br>
+                        </code>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">Push both files to your GitHub repository</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">Go to <a href="https://render.com" target="_blank">Render.com</a>, connect your GitHub account, and deploy from the repository</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const notesList = document.getElementById('notes-list');
+            const notesCount = document.getElementById('notes-count');
+            
+            let notes = {};
+            
+            // Function to add a message to the chat
+            function addMessage(text, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to update the notes display
+            function updateNotesDisplay() {
+                notesList.innerHTML = '';
+                let count = 0;
+                
+                for (const keyword in notes) {
+                    count++;
+                    const noteItem = document.createElement('div');
+                    noteItem.classList.add('note-item');
+                    noteItem.innerHTML = `<span class="note-keyword">${keyword}</span>: ${notes[keyword]}`;
+                    notesList.appendChild(noteItem);
+                }
+                
+                notesCount.textContent = `${count} notes`;
+                
+                if (count === 0) {
+                    notesList.innerHTML = '<div class="note-item">No notes yet. Use /filter to create one.</div>';
+                }
+            }
+            
+            // Function to process commands
+            function processCommand(command) {
+                const parts = command.split(' ');
+                const cmd = parts[0].toLowerCase();
+                
+                if (cmd === '/filter' && parts.length >= 3) {
+                    const keyword = parts[1];
+                    const message = parts.slice(2).join(' ');
+                    notes[keyword] = message;
+                    addMessage(`Note added for keyword "${keyword}"`);
+                    updateNotesDisplay();
+                } 
+                else if (cmd === '/filters') {
+                    if (Object.keys(notes).length === 0) {
+                        addMessage("You don't have any notes yet.");
+                    } else {
+                        addMessage("Your saved notes:");
+                        for (const keyword in notes) {
+                            addMessage(`- ${keyword}: ${notes[keyword]}`);
+                        }
+                    }
+                }
+                else if (cmd === '/stop' && parts.length >= 2) {
+                    const keyword = parts[1];
+                    if (notes[keyword]) {
+                        delete notes[keyword];
+                        addMessage(`Note for "${keyword}" has been deleted`);
+                        updateNotesDisplay();
+                    } else {
+                        addMessage(`No note found for "${keyword}"`);
+                    }
+                }
+                else if (cmd === '/filter') {
+                    addMessage("Invalid format. Use: /filter [keyword] [message]");
+                }
+                else if (notes[cmd]) {
+                    // Check if the message is a keyword
+                    addMessage(notes[cmd]);
+                }
+                else if (cmd.startsWith('/')) {
+                    addMessage("Unknown command. I only support /filter, /filters, and /stop");
+                }
+                else {
+                    addMessage("I'm a simple note bot. I mainly respond to commands and saved keywords.");
+                }
+            }
+            
+            // Event listener for send button
+            sendBtn.addEventListener('click', function() {
+                const message = userInput.value.trim();
+                if (message) {
+                    addMessage(message, true);
+                    
+                    // Simulate bot response delay
+                    setTimeout(() => {
+                        processCommand(message);
+                    }, 500);
+                    
+                    userInput.value = '';
+                }
+            });
+            
+            // Event listener for Enter key
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendBtn.click();
+                }
+            });
+            
+            // Initialize notes display
+            updateNotesDisplay();
+        });
+    </script>
+</body>
+</html>
